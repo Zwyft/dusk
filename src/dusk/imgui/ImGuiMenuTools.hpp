@@ -9,6 +9,8 @@
 #include "ImGuiSaveEditor.hpp"
 #include "ImGuiStateShare.hpp"
 
+#include <string>
+
 namespace dusk {
     class ImGuiMenuTools {
     public:

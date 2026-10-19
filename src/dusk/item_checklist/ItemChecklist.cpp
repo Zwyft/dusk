@@ -10,6 +10,7 @@
 
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_iostream.h>
+#include <borealis/io.hpp>
 #include <nlohmann/json.hpp>
 
 #include <algorithm>
@@ -71,7 +72,7 @@ std::vector<u8> read_io_full(SDL_IOStream* io) {
 }
 
 std::vector<u8> read_bundled_bytes(const std::filesystem::path& path) {
-    const std::string pathUtf8 = dusk::io::fs_path_to_string(path);
+    const std::string pathUtf8 = borealis::io::fs_path_to_string(path);
 
     SDL_IOStream* io = SDL_IOFromFile(pathUtf8.c_str(), "rb");
     if (io != nullptr) {
@@ -81,7 +82,7 @@ std::vector<u8> read_bundled_bytes(const std::filesystem::path& path) {
     }
 
     const auto absolutePath = dusk::platform::BundledPath(path);
-    const std::string absoluteUtf8 = dusk::io::fs_path_to_string(absolutePath);
+    const std::string absoluteUtf8 = borealis::io::fs_path_to_string(absolutePath);
     io = SDL_IOFromFile(absoluteUtf8.c_str(), "rb");
     if (io != nullptr) {
         auto data = read_io_full(io);

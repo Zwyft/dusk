@@ -57,7 +57,7 @@ Pane::Pane(Rml::Element* parent, Type type) : FluentComponent(createRoot(parent)
         }
         int i = focusedChild + direction;
         while (i >= 0 && i < mChildren.size()) {
-            if (mChildren[i]->focus()) {
+            if (mChildren[i]->focus_from(cmd)) {
                 mDoAud_seStartMenu(kSoundItemFocus);
                 event.StopPropagation();
                 break;
@@ -71,7 +71,7 @@ Pane::Pane(Rml::Element* parent, Type type) : FluentComponent(createRoot(parent)
         listen(Rml::EventId::Submit, [this](Rml::Event& event) {
             int childIndex = -1;
             for (int i = 0; i < mChildren.size(); ++i) {
-                if (event.GetTargetElement() == mChildren[i]->root()) {
+                if (mChildren[i]->contains(event.GetTargetElement())) {
                     childIndex = i;
                 }
             }
@@ -88,11 +88,6 @@ Pane::Pane(Rml::Element* parent, Type type) : FluentComponent(createRoot(parent)
             }
         });
     }
-}
-
-void Pane::update() {
-    finalize();
-    Component::update();
 }
 
 void Pane::set_selected_item(int index) {
@@ -163,22 +158,31 @@ bool Pane::focus() {
     return false;
 }
 
+bool Pane::focus_last() {
+    for (auto child = mChildren.rbegin(); child != mChildren.rend(); ++child) {
+        if ((*child)->focus()) {
+            return true;
+        }
+    }
+    return false;
+}
+
 Rml::Element* Pane::add_section(const Rml::String& text, bool collapsible) {
 #if defined(TARGET_ANDROID) || defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IOS && !TARGET_OS_MACCATALYST)
     bool forceCollapsible = true;
 #else
-    bool forceCollapsible = false;
+    bool forceCollapsible = collapsible;
 #endif
     auto* wrapper = append(mRoot, "div");
     wrapper->SetClass("section-wrapper", true);
 
-    auto* heading = append(wrapper, "div");
+    auto* heading = append(wrapper, "section-heading");
     heading->SetClass("section-heading", true);
     if (forceCollapsible) {
         heading->SetClass("collapsible", true);
         heading->SetAttribute("tabindex", "0");
     }
-    heading->SetInnerRML(escape(text));
+    append_text(heading, text);
 
     auto* content = append(wrapper, "div");
     content->SetClass("section-content", true);
@@ -186,7 +190,7 @@ Rml::Element* Pane::add_section(const Rml::String& text, bool collapsible) {
         wrapper->SetAttribute("collapsed", "");
     }
 
-    mCurrentSection = forceCollapsible ? content : nullptr;
+    mCurrentSection = content;
 
     if (forceCollapsible) {
         Component::listen(heading, Rml::EventId::Click, [wrapper](Rml::Event&) {
@@ -201,34 +205,9 @@ Rml::Element* Pane::add_section(const Rml::String& text, bool collapsible) {
     return heading;
 }
 
-Rml::Element* Pane::add_text(const Rml::String& text) {
-    auto* elem = append(mCurrentSection ? mCurrentSection : mRoot, "div");
-    elem->SetInnerRML(escape(text));
-    return elem;
-}
-
-Rml::Element* Pane::add_rml(const Rml::String& rml) {
-    auto* elem = append(mCurrentSection ? mCurrentSection : mRoot, "div");
-    elem->SetInnerRML(rml);
-    return elem;
-}
-
-void Pane::finalize() {
-    if (finalized) {
-        return;
-    }
-    finalized = true;
-
-    // Append spacer element to the bottom. RmlUi does not properly handle
-    // padding-bottom or margin-bottom on a scrollable flex container, so
-    // we need to create a fake spacer with an actual layout height to get
-    // padding at the bottom of a scrollable container.
-    append(mRoot, "spacer");
-}
-
 void Pane::clear() {
+    mCurrentSection = nullptr;
     clear_children();
-    finalized = false;
 }
 
 }  // namespace dusk::ui

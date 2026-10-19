@@ -135,7 +135,7 @@ public:
     int getTboxNo() { return (fopAcM_GetParam(this) >> 6) & 0x3f; }
     int getFuncType() { return fopAcM_GetParam(this) & 0x3f; }
     u32 getSwType() { return field_0x980 & 0xf; }
-    int getItemNo();
+    int getItemNo() { return (field_0x982 >> 8) & 0xff; }
     int getPathId() { return field_0x982 & 0xff; }
     void flagClr() { mFlags = 0; }
     void flagOn(u16 i_flag) { mFlags |= i_flag; }
@@ -148,7 +148,6 @@ public:
         field_0x9fc = 1;
     }
 
-private:
     /* 0x718 */ u8 field_0x718;
     /* 0x71C */ request_of_phase_process_class mPhase;
     /* 0x724 */ J3DModel* mpModel;
@@ -194,6 +193,9 @@ private:
     /* 0x9FC */ u8 field_0x9fc;
     /* 0x9FD */ u8 field_0x9fd;
     /* 0xA00 */ Mtx mDrawMtx;
+#if TARGET_PC
+    u8 mOriginalItemNo;
+#endif
 };
 
 STATIC_ASSERT(sizeof(daTbox_c) == 0xA30);

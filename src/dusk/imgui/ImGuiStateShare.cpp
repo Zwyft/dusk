@@ -1,26 +1,28 @@
 #include "ImGuiStateShare.hpp"
-#include "ImGuiMenuTools.hpp"
+
 #include "ImGuiConsole.hpp"
 #include "ImGuiEngine.hpp"
+#include "ImGuiMenuTools.hpp"
 
-#include "imgui.h"
-#include "fmt/format.h"
-#include "absl/strings/escaping.h"
-#include "nlohmann/json.hpp"
-
-#include "d/d_com_inf_game.h"
+#include "dusk/autosave.h"
 #include "m_Do/m_Do_controller_pad.h"
-#include "dusk/main.h"
 #include "dusk/io.hpp"
 #include "dusk/logging.h"
+#include "dusk/main.h"
 #include "dusk/settings.h"
+
+#include "d/d_com_inf_game.h"
 #include "f_op/f_op_overlap_mng.h"
-#include "../file_select.hpp"
-#include "aurora/lib/window.hpp"
+
+#include <absl/strings/escaping.h>
+#include <aurora/lib/window.hpp>
+#include <borealis/file_select.hpp>
+#include <fmt/format.h>
+#include <imgui.h>
+#include <nlohmann/json.hpp>
+#include <zstd.h>
 
 #include <unordered_set>
-#include <zstd.h>
-#include <dusk/autosave.h>
 
 namespace dusk {
 
@@ -671,8 +673,18 @@ void ImGuiStateShare::draw(bool& open) {
 
     ImGui::SameLine();
     if (ImGui::Button("Load Pack")) {
-        static constexpr SDL_DialogFileFilter filter = {"State pack", "json"};
-        ShowFileSelect(&onMergeFileSelected, this, aurora::window::get_sdl_window(), &filter, 1, nullptr, false);
+        borealis::file_select::open_file(
+            {
+                .parentWindow = aurora::window::get_sdl_window(),
+                .filters = {{"State pack", "json"}},
+            },
+            [this](borealis::file_select::Result result) {
+                if (result.status == borealis::file_select::Status::Selected &&
+                    !result.locations.empty())
+                {
+                    m_pendingMergePath = std::move(result.locations.front());
+                }
+            });
     }
 
     if (!m_states.empty()) {

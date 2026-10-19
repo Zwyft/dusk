@@ -211,6 +211,7 @@ void ItemChecklistDocument::refresh() {
 
 void ItemChecklistDocument::update() {
     Window::update();
+    ItemChecklist::instance().refresh();
     const auto revision = ItemChecklist::instance().revision();
     if (revision != mSeenRevision) {
         refresh();
