@@ -93,6 +93,7 @@
 #include <borealis/version.h>
 #include <cxxopts.hpp>
 #include <dolphin/dvd.h>
+#include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_init.h>
 #include <tracy/Tracy.hpp>
 
@@ -710,12 +711,21 @@ int game_main(int argc, char* argv[]) {
     {
         static const auto userPathString = dusk::ConfigPath.u8string();
         static const auto cachePathString = dusk::CachePath.u8string();
+        // SDL owns the SDL_GetBasePath() string and frees it in SDL_Quit(), which
+        // aurora calls when it recreates the window. Keep our own copy so later
+        // resource loads (UI images, shaders) never read freed memory.
+        static const std::string basePathString = [] {
+            const char* const basePath = SDL_GetBasePath();
+            return basePath != nullptr ? std::string{basePath} : std::string{};
+        }();
         AuroraConfig config{};
         config.appName = dusk::AppName;
         config.userPath = reinterpret_cast<const char*>(userPathString.c_str());
         config.cachePath = reinterpret_cast<const char*>(cachePathString.c_str());
 #ifdef DUSK_ASSET_DIR
         config.resourcesPath = DUSK_ASSET_DIR;
+#else
+        config.resourcesPath = basePathString.c_str();
 #endif
         config.vsync = dusk::getSettings().video.enableVsync;
         config.startFullscreen = dusk::getSettings().video.enableFullscreen;
