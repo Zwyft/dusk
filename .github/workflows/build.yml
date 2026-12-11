@@ -148,6 +148,9 @@ jobs:
       - name: Build
         run: cmake --build --preset ${{matrix.preset}}
 
+      - name: Print sccache stats
+        run: sccache --show-stats
+
       - name: Package iOS IPA
         if: matrix.platform == 'ios'
         run: |
@@ -168,6 +171,10 @@ jobs:
           </dict>
           </plist>
           EOF
+          # Sign the code mod dylibs too. dyld cannot map an unsigned dylib:
+          # its __TEXT stays read-only and the first fixup write crashes the app.
+          find Payload/Dusklight.app/Frameworks -type f \( -name "*.so" -o -name "*.dylib" \) \
+            -print0 | xargs -0 codesign -f -s -
           codesign -f -s - --entitlements entitlements.plist Payload/Dusklight.app
           zip -r Dusklight-ios-arm64.ipa Payload
 
