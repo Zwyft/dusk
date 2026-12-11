@@ -1535,6 +1535,20 @@ SettingsWindow::SettingsWindow(bool prelaunch) : mPrelaunch(prelaunch) {
                     "Open the folder where Dusklight stores settings, saves, logs, texture "
                     "replacements, and other app data.");
             });
+#else
+        leftPane.register_control(
+            leftPane.add_select_button({
+                .key = "Data Folder",
+                .getValue = [] { return configured_data_path_display_name(); },
+            }),
+            rightPane, [](Pane& pane) {
+                pane.clear();
+                pane.add_text("Dusklight stores settings, saves, logs, texture replacements, "
+                              "and other app data at:");
+                pane.add_rml("<br/>" + Rml::String(borealis::io::fs_path_to_string(
+                                            data::configured_data_path())));
+                pane.add_rml("<br/><br/>Use a file manager app to browse this folder.");
+            });
 #endif
         leftPane.add_section("Save Data");
         leftPane.register_control(

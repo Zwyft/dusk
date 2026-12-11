@@ -1616,6 +1616,8 @@ set(DUSK_FILES
         src/dusk/ui/package_row.cpp
         src/dusk/ui/package_row.hpp
         src/dusk/ui/mod_texture_provider.cpp
+        src/dusk/ui/res_texture_provider.cpp
+        src/dusk/ui/res_texture_provider.hpp
         src/dusk/ui/mod_texture_provider.hpp
         src/dusk/ui/remote_texture_provider.cpp
         src/dusk/ui/remote_texture_provider.hpp
@@ -1650,7 +1652,15 @@ set(DUSK_FILES
         src/dusk/ui/popover.hpp
         src/dusk/ui/save_states_window.cpp
         src/dusk/ui/save_states_window.hpp
-        src/dusk/item_checklist_hooks.h
+        src/dusk/save_state.cpp
+        src/dusk/save_state.hpp
+        src/dusk/save_states.cpp
+        src/dusk/save_states.hpp
+        src/dusk/save_import.cpp
+        src/dusk/save_import.hpp
+        src/dusk/platform_support.cpp
+        src/dusk/platform_support.hpp
+        include/dusk/item_checklist_hooks.h
         src/dusk/item_checklist/ItemChecklist.cpp
         src/dusk/item_checklist/ItemChecklist.h
         src/dusk/item_checklist/ItemChecklistDocument.cpp

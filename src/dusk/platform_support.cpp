@@ -144,7 +144,7 @@ std::filesystem::path CalculateConfigPath(
 
     std::filesystem::path configPath = reinterpret_cast<const char8_t*>(documentsPath);
 
-    char* oldPrefPath = SDL_GetPrefPath(dusk::OrgName, dusk::AppName);
+    char* oldPrefPath = SDL_GetPrefPath(dusk::AppInfo.orgName.data(), dusk::AppName);
     if (oldPrefPath) {
         const std::filesystem::path oldConfigPath = reinterpret_cast<const char8_t*>(oldPrefPath);
         SDL_free(oldPrefPath);
@@ -157,7 +157,7 @@ std::filesystem::path CalculateConfigPath(
 
     return configPath;
 #else
-    const char* result = SDL_GetPrefPath(dusk::OrgName, dusk::AppName);
+    const char* result = SDL_GetPrefPath(dusk::AppInfo.orgName.data(), dusk::AppName);
     if (!result) {
         DuskLog.fatal("Unable to get PrefPath: {}", SDL_GetError());
     }

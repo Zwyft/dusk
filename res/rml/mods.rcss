@@ -13,6 +13,10 @@ window.mods content pane.mod-list {
 
 window.mods content pane.mod-detail {
     gap: var(--space-md);
+    /* The mobile pane rules pin the last pane to a narrow description column;
+       the mod detail pane holds long descriptions and needs the remaining
+       width instead of being clipped. */
+    flex: 1 1 0;
 }
 
 mod-entry.online {

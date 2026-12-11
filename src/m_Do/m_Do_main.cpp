@@ -157,7 +157,7 @@ static void SaveWindowPosition() {
         SDL_GetWindowPosition(auroraInfo.window, &x, &y);
         dusk::getSettings().video.windowPositionX.setValue(x);
         dusk::getSettings().video.windowPositionY.setValue(y);
-        dusk::config::Save();
+        dusk::config::save();
     }
 }
 
@@ -742,12 +742,6 @@ int game_main(int argc, char* argv[]) {
         config.imGuiInitCallback = &aurora_imgui_init_callback;
 
         config.allowTextureDumps = false;
-        dusk::mod_manager::initialize();
-
-        // Enable Android back button trapping so we can detect it in-game
-        if (dusk::IsMobile) {
-            SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
-        }
 
         // Auto-backup saves on launch
         if (dusk::getSettings().game.autoBackupSaves.getValue()) {

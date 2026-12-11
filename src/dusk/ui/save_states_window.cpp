@@ -5,7 +5,6 @@
 #include "dusk/main.h"
 #include "dusk/config.hpp"
 #include "m_Do/m_Do_main.h"
-#include "dusk/file_select.hpp"
 #include "aurora/lib/window.hpp"
 #include <SDL3/SDL_clipboard.h>
 

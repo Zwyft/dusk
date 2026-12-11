@@ -62,7 +62,7 @@ window[open] {
 }
 
 /* Mobile touch-friendly styles */
-@media (hover: none) and (pointer: coarse), (max-width: 768dp) {
+@media (max-width: 900dp) {
     body {
         padding: 24dp;
     }
@@ -93,14 +93,15 @@ window[open] {
         padding: 20dp;
         gap: 12dp;
         font-size: 24dp;
-        border-right: 1dp #92875B;
-        border-bottom: none;
+        border-right-width: 1dp;
+        border-right-color: #92875B;
+        border-bottom-width: 0;
         flex: 1 1 50%;
         min-width: 0;
     }
 
     window content pane:last-of-type {
-        border-right: none;
+        border-right-width: 0;
         flex: 0 0 200dp;
         overflow-y: auto;
     }
@@ -319,6 +320,13 @@ section-heading.collapsible::after {
 .section-wrapper:not([collapsed]) > .section-heading.collapsible::after,
 .section-wrapper:not([collapsed]) > section-heading.collapsible::after {
     transform: rotate(90deg);
+}
+
+/* Stack section contents in a column like the pane itself, so buttons and
+   rows stay full-width and stacked instead of flowing inline. */
+.section-content {
+    display: flex;
+    flex-flow: column;
 }
 
 .section-wrapper[collapsed] > .section-content {

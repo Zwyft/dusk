@@ -111,14 +111,15 @@
     width: 56dp;
     height: 56dp;
     padding: 0;
-    border: 0;
+    border-width: 0;
     border-radius: 0;
-    background: transparent;
+    background-color: transparent;
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
     line-height: 0;
-    transition: transform 0.08s ease, opacity 0.08s ease, filter 0.08s ease;
+    transition: transform opacity filter 0.08s cubic-in-out;
 }
 
 .tracker-card:hover {
@@ -137,7 +138,6 @@
     width: 56dp;
     height: 56dp;
     display: block;
-    image-rendering: auto;
 }
 
 .tracker-grid.dense-medium {

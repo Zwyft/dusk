@@ -5,6 +5,7 @@
 #include "dusk/main.h"
 
 #include <SDL3/SDL.h>
+#include <borealis/io.hpp>
 
 #include <cstdlib>
 #include <system_error>
@@ -75,9 +76,9 @@ void open_saves_dir() {
         std::filesystem::create_directories(dir, ec);
     }
 
-    auto url = std::string("file://") + io::fs_path_to_string(dir);
+    auto url = std::string("file://") + borealis::io::fs_path_to_string(dir);
     if (!SDL_OpenURL(url.c_str())) {
-        DuskLog.warn("Failed to open saves folder '{}': {}", io::fs_path_to_string(dir), SDL_GetError());
+        DuskLog.warn("Failed to open saves folder '{}': {}", borealis::io::fs_path_to_string(dir), SDL_GetError());
     }
 }
 
@@ -104,7 +105,7 @@ bool import_from_dolphin() {
     }
 
     if (!copiedAny) {
-        DuskLog.warn("No Dolphin save files were imported from '{}'", io::fs_path_to_string(src));
+        DuskLog.warn("No Dolphin save files were imported from '{}'", borealis::io::fs_path_to_string(src));
     }
     return copiedAny;
 }

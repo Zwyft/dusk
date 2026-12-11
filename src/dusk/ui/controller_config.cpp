@@ -448,7 +448,7 @@ void ControllerConfigWindow::render_page(Pane& pane, int port, Page page) {
                     PADClearPort(port);
                     PADSetKeyboardActive(static_cast<u32>(port), FALSE);
                     getSettings().game.enableTouchControls.setValue(true);
-                    config::Save();
+                    config::save();
                     PADSerializeMappings();
                 });
         }

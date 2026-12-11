@@ -1,6 +1,8 @@
 # Upgrade plan: latest TwilitRealm/dusklight into this fork
 
-**Target:** `TwilitRealm/dusklight` `main` @ `34a144a493` ("feat: disable hit stun frames (#2697)") — already the newest upstream commit; the merge into `upgrade-to-latest` is in progress (12 files conflicted at the time of writing).
+**Target:** `TwilitRealm/dusklight` `main` @ `4afe391531` ("Merge pull request #2671 … fix music sample wave replacements").
+
+**Status:** second upstream sync merged into `upgrade-to-latest` as `756e206bfd` (22 upstream commits, no conflicts; C++23 + `std::byteswap`, aurora on the `dusklight-backport` branch). The first sync is `79d7a55f88`.
 
 ## 1. Goals and decision matrix
 
@@ -79,7 +81,7 @@ Upstream uses `Pane::add_section(text)` headings which are **not collapsible** (
 
 Build/run checks (AGENTS.md pipeline; Android via `platforms/android/gradlew`):
 
-> **Status (2026-10-18):** merge completed as `ef20ecab84`. Verified: CMake configure passes (Android arm64/Ninja), `files.cmake` is consistent with the tree, and all 12 edited/resolved translation units plus both PCHs compile with the NDK toolchain (semantic merge leftovers in `settings.h`/`config.cpp` were found and fixed this way). Not verified here: full APK/link (host MSVC link is blocked on this machine — Windows SDK user-mode libs incl. `kernel32.lib` are missing), `./gradlew check`, and on-device runtime behavior of the checklist/settings/achievements/randomizer.
+> **Status (2026-10-18):** merge completed as `ef20ecab84`, and the **full debug APK now builds end-to-end** on this machine (`platforms/android/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk`, verified to contain `libmain.so`, the bundled `randomizer`/`cosmetics` mods, and all 205 checklist tracker icons). Getting there required: a `C:\sdk-shim` MinGW import-lib shim on `LIB` for the Rust host tools (the machine's Windows SDK lost its user-mode libs since the June build), adding the fork's `save_state`/`save_states`/`save_import`/`platform_support` TUs back to `files.cmake`, two more semantic-merge fixes (`io::fs_path_to_string` → `borealis::io::` in `save_import.cpp`, `dusk::OrgName` → `dusk::AppInfo.orgName` in `platform_support.cpp`), moving `dusk/item_checklist_hooks.h` into `include/dusk/` while reverting its redundant hook calls in the public `d_com_inf_game.h` (the authoritative hooks live in `d_save.cpp`), and batch fixes for `NoDefaultCurrentDirectoryInExePath` + `ANDROID_NDK_VERSION=29.0.14206865` (matching upstream CI). Not verified here: `./gradlew check` and on-device runtime behavior of the checklist/settings/achievements/randomizer.
 
 - [x] No conflict markers anywhere (`grep -rn '^<<<<<<<'` clean); `files.cmake` entries all exist on disk and no source file is orphaned.
 - [ ] `./gradlew check` (lint → unit → integration) passes; `./gradlew assembleDebug` produces an APK.
