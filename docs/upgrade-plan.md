@@ -97,3 +97,21 @@ Build/run checks (AGENTS.md pipeline; Android via `platforms/android/gradlew`):
 - The fork's `rpc::` Discord code references a backend deleted by upstream; the merge must not keep any `rpc::` usage.
 - The checklist's `dComIfGs_isItemFirstBit` mapping is per-item (`liveItemId` in `res/item_checklist_items.json`); progressive items (e.g. Bow/Wallet tiers) map to the tier that should light up — validate against the randomizer's progressive resolution after step 5.
 - Untracked helper junk in the repo root (`tree_*.json`, `diagnose_*.bat`, `*.vbs`, …) is intentionally untouched.
+
+## 8. CI notes: the iOS runner and the aurora patch
+
+- **Why the iOS job runs on `macos-15-intel`.** Since November 2026 the GitHub arm64
+  macOS pool has too few machines and cancels queued jobs after about 15 minutes.
+  The Intel pool still runs, and the `x-ios-ci` preset cross-compiles the same arm64
+  binary there, so the IPA is unchanged. The macOS job (not iOS) still uses `macos-15`.
+- **Re-check the aurora patch after each upstream merge.** `ci/patch-aurora.py` edits
+  `extern/aurora/lib/dolphin/card.cpp` by exact text, so a new aurora commit can break it.
+  After `git submodule update`:
+  1. Run `python3 ci/patch-aurora.py` from the repo root. It must print `applied` or
+     `already applied` for both patches, and exit 0.
+  2. If it prints `ERROR: anchor not found`, read the new code in
+     `extern/aurora/lib/dolphin/card.cpp` and update the matching `old` string in the
+     script. Run it again.
+  3. Restore the submodule file: `git -C extern/aurora checkout -- lib/dolphin/card.cpp`.
+  4. Confirm `.github/workflows/build.yml` still runs the "Patch aurora" step before
+     "Configure CMake". CI fails on Windows and macOS without it.
