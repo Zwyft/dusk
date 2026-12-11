@@ -125,7 +125,12 @@ jobs:
         run: sudo xcode-select -s /Library/Developer/CommandLineTools
 
       - name: Install dependencies
-        run: brew install cmake ninja
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_ANALYTICS: 1
+        run: |
+          command -v cmake >/dev/null || brew install cmake
+          command -v ninja >/dev/null || brew install ninja
 
       - name: Patch aurora (saves folder)
         run: python3 ci/patch-aurora.py
