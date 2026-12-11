@@ -104,8 +104,11 @@ jobs:
             platform: macos
             preset: x-macos-ci-arm64
             artifact_name: macos-appleclang-arm64
+          # The arm64 macOS pool is short of machines since November 2026 and
+          # cancels queued jobs after 15 minutes. The Intel pool still works and
+          # cross-compiles the same arm64 iOS binary.
           - name: AppleClang iOS arm64
-            runner: macos-15
+            runner: macos-15-intel
             platform: ios
             preset: x-ios-ci
             artifact_name: ios-appleclang-arm64

@@ -13,14 +13,24 @@ CARD = ROOT / "extern/aurora/lib/dolphin/card.cpp"
 
 
 def apply(path: Path, old: str, new: str, description: str) -> None:
-    text = path.read_text()
+    # Windows checkouts of the submodule use CRLF, so match and patch on LF
+    # text and write the file back with the line endings it already had.
+    with path.open(encoding="utf-8", newline="") as f:
+        text = f.read()
+    crlf = "\r\n" in text
+    if crlf:
+        text = text.replace("\r\n", "\n")
     if new in text:
         print(f"[patch-aurora] already applied: {description}")
         return
     if old not in text:
         print(f"[patch-aurora] ERROR: anchor not found for: {description}", file=sys.stderr)
         sys.exit(1)
-    path.write_text(text.replace(old, new, 1))
+    patched = text.replace(old, new, 1)
+    if crlf:
+        patched = patched.replace("\n", "\r\n")
+    with path.open("w", encoding="utf-8", newline="") as f:
+        f.write(patched)
     print(f"[patch-aurora] applied: {description}")
 
 
@@ -38,7 +48,7 @@ apply(
     CARD,
     "  std::filesystem::path cardWorkingDir;\n"
     "  if (aurora::g_config.userPath != nullptr)\n"
-    "    cardWorkingDir = reinterpret_cast<const char8_t*>(aurora::g_config.userPath);\n"
+    "    cardWorkingDir = aurora::io::fs_path_from_string(aurora::g_config.userPath);\n"
     "  else\n"
     "    cardWorkingDir = std::filesystem::current_path();",
     "  std::filesystem::path cardWorkingDir;\n"
@@ -54,7 +64,7 @@ apply(
     "    }\n"
     "    if (cardWorkingDir.empty()) {\n"
     "      if (aurora::g_config.userPath != nullptr)\n"
-    "        cardWorkingDir = reinterpret_cast<const char8_t*>(aurora::g_config.userPath);\n"
+    "        cardWorkingDir = aurora::io::fs_path_from_string(aurora::g_config.userPath);\n"
     "      else\n"
     "        cardWorkingDir = std::filesystem::current_path();\n"
     "    }\n"
